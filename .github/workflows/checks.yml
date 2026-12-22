@@ -1,0 +1,22 @@
+name: Inventory planning checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Run forecasting, allocation and report tests
+        run: python -m pytest -q
+      - name: Build the browser and Power BI reports from saved results
+        run: |
+          python -m app.dashboard
+          python -m app.powerbi
+          git diff --exit-code docs powerbi

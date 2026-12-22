@@ -1,0 +1,184 @@
+{
+  "name": "Stock",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Policies",
+        "columns": [
+          {
+            "name": "Policy",
+            "dataType": "string",
+            "sourceColumn": "Policy",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ShortageRate",
+            "dataType": "double",
+            "sourceColumn": "ShortageRate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Fill",
+            "dataType": "double",
+            "sourceColumn": "Fill",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Storage",
+            "dataType": "double",
+            "sourceColumn": "Storage",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Delivery",
+            "dataType": "double",
+            "sourceColumn": "Delivery",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Contribution",
+            "dataType": "double",
+            "sourceColumn": "Contribution",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ShortUnits",
+            "dataType": "double",
+            "sourceColumn": "ShortUnits",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Policies",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "#table(type table [#\"Policy\" = text, #\"ShortageRate\" = number, #\"Fill\" = number, #\"Storage\" = number, #\"Delivery\" = number, #\"Contribution\" = number, #\"ShortUnits\" = number],{{\"Four-week rule\", 29.06571, 84.6956, 197.44284, 465.95275, 8082.49263, 5775.27}, {\"Forecast only\", 26.20833, 85.35187, 216.47894, 468.47434, 8128.78413, 5527.62}, {\"Optimized\", 3.4984, 98.16904, 690.52778, 566.51404, 8880.10609, 690.93}, {\"Extra buffer\", 8.48558, 96.44623, 510.63243, 552.06335, 8896.49414, 1341.05}, {\"Simple + optimizer\", 5.63141, 97.02626, 589.13393, 558.21667, 8871.6581, 1122.17}})"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Profit contribution",
+            "expression": "AVERAGE(Policies[Contribution])",
+            "formatString": "$#,0.00"
+          },
+          {
+            "name": "Demand filled",
+            "expression": "AVERAGE(Policies[Fill])/100",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Stockout rate",
+            "expression": "AVERAGE(Policies[ShortageRate])/100",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Storage cost",
+            "expression": "AVERAGE(Policies[Storage])",
+            "formatString": "$#,0.00"
+          },
+          {
+            "name": "Inbound cost",
+            "expression": "AVERAGE(Policies[Delivery])",
+            "formatString": "$#,0.00"
+          },
+          {
+            "name": "Units short",
+            "expression": "AVERAGE(Policies[ShortUnits])",
+            "formatString": "#,0"
+          }
+        ]
+      },
+      {
+        "name": "Orders",
+        "columns": [
+          {
+            "name": "Store",
+            "dataType": "string",
+            "sourceColumn": "Store",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Item",
+            "dataType": "string",
+            "sourceColumn": "Item",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Opening",
+            "dataType": "int64",
+            "sourceColumn": "Opening",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Transit",
+            "dataType": "int64",
+            "sourceColumn": "Transit",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Packs",
+            "dataType": "int64",
+            "sourceColumn": "Packs",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Units",
+            "dataType": "int64",
+            "sourceColumn": "Units",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Spend",
+            "dataType": "double",
+            "sourceColumn": "Spend",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Orders",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "#table(type table [#\"Store\" = text, #\"Item\" = text, #\"Opening\" = number, #\"Transit\" = number, #\"Packs\" = number, #\"Units\" = number, #\"Spend\" = number],{{\"CA_1\", \"HOUSEHOLD_1_019\", 87, 0, 0, 0, 0.0}, {\"CA_1\", \"HOUSEHOLD_1_118\", 107, 0, 15, 90, 62.86}, {\"CA_1\", \"HOUSEHOLD_1_277\", 97, 0, 0, 0, 0.0}, {\"CA_1\", \"HOUSEHOLD_1_303\", 137, 0, 0, 0, 0.0}, {\"CA_1\", \"HOUSEHOLD_1_334\", 234, 0, 3, 18, 12.7}, {\"CA_1\", \"HOUSEHOLD_1_339\", 105, 0, 8, 48, 33.87}, {\"CA_1\", \"HOUSEHOLD_1_459\", 109, 0, 11, 66, 46.57}, {\"CA_1\", \"HOUSEHOLD_1_465\", 175, 0, 11, 66, 46.57}, {\"CA_2\", \"HOUSEHOLD_1_019\", 100, 0, 5, 30, 21.17}, {\"CA_2\", \"HOUSEHOLD_1_118\", 91, 0, 3, 18, 12.57}, {\"CA_2\", \"HOUSEHOLD_1_277\", 70, 0, 3, 18, 12.7}, {\"CA_2\", \"HOUSEHOLD_1_303\", 73, 0, 10, 60, 41.9}, {\"CA_2\", \"HOUSEHOLD_1_334\", 128, 0, 11, 66, 46.57}, {\"CA_2\", \"HOUSEHOLD_1_339\", 106, 0, 5, 30, 21.17}, {\"CA_2\", \"HOUSEHOLD_1_459\", 141, 0, 13, 78, 55.04}, {\"CA_2\", \"HOUSEHOLD_1_465\", 142, 0, 0, 0, 0.0}, {\"CA_3\", \"HOUSEHOLD_1_019\", 242, 0, 1, 6, 4.23}, {\"CA_3\", \"HOUSEHOLD_1_118\", 312, 0, 33, 198, 138.28}, {\"CA_3\", \"HOUSEHOLD_1_277\", 133, 0, 8, 48, 33.87}, {\"CA_3\", \"HOUSEHOLD_1_303\", 268, 0, 15, 90, 62.86}, {\"CA_3\", \"HOUSEHOLD_1_334\", 262, 0, 15, 90, 63.5}, {\"CA_3\", \"HOUSEHOLD_1_339\", 172, 0, 9, 54, 38.1}, {\"CA_3\", \"HOUSEHOLD_1_459\", 330, 0, 12, 72, 50.8}, {\"CA_3\", \"HOUSEHOLD_1_465\", 404, 0, 16, 96, 67.74}})"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Cases to buy",
+            "expression": "SUM(Orders[Packs])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Units to buy",
+            "expression": "SUM(Orders[Units])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Purchase cost",
+            "expression": "SUM(Orders[Spend])",
+            "formatString": "$#,0.00"
+          },
+          {
+            "name": "In transit",
+            "expression": "SUM(Orders[Transit])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "In stock",
+            "expression": "SUM(Orders[Opening])",
+            "formatString": "#,0"
+          }
+        ]
+      }
+    ]
+  }
+}

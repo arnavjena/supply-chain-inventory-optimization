@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock planner | Arnav Jena</title>
+<style>
+*{box-sizing:border-box}body{--ink:#152e43;--slate:#50677a;--line:#dbe3ea;--accent:#006c60;color:var(--ink);background:#f3f6f8;margin:0;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main,header>div{max-width:1216px;margin:auto;padding:0 30px}header{background:var(--ink);color:white}header>div,.line,.filters,.brand,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header>div{min-height:64px}header a{color:#a4f0dc}header span{font-size:14px}.brand{font-size:19px;letter-spacing:-.5px;gap:9px}h1,h2,p{margin:0}h1{font-size:clamp(26px,3vw,38px);line-height:1.15;letter-spacing:-1.45px}h2{font-size:20px;letter-spacing:-.5px}p,small{color:var(--slate)}p{margin-top:6px}small{font-size:14px;display:block}.top{margin:28px 0 22px}.filters{justify-content:flex-start;gap:16px}label{display:block;font-size:14px;font-weight:600;color:var(--slate);flex:1}select,button{font:inherit;font-size:15px;cursor:pointer;border:1px solid #c7d5de;background:white;color:var(--ink);border-radius:8px;padding:11px 14px}select{display:block;width:100%;margin-top:5px;appearance:none;padding-right:32px;background:white url("data:image/svg+xml,%3Csvg width='16' height='16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23214358' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center}button{background:var(--accent);color:white;border:none;font-weight:600}button:hover{background:#00514c}
+#context{font-size:14px;margin:10px 0 20px}.kpis,.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,1fr)}section,.kpis>div,details{background:white;border-radius:13px;border:1px solid var(--line);padding:21px;min-width:0}.kpis>div:first-child{background:#0c6159;border-color:#0c6159;color:white}.kpis>div:first-child small{color:#d6f3ed}.kpis strong{font-size:clamp(26px,2.6vw,35px);font-weight:620;display:block;letter-spacing:-1px;margin:4px 0}.grid{grid-template-columns:1.22fr 1fr;margin:16px 0}.tag{background:#e3f4ed;font-size:13px;font-weight:650;border-radius:5px;padding:4px 8px;color:#056255}
+.chart{margin:18px 0 8px}.bar{display:grid;grid-template-columns:147px 1fr 64px;align-items:center;gap:10px;font-size:14px;padding:8px 0}.bar b{text-align:right}.track{height:16px;background:#edf1f5;border-radius:4px}.track i{display:block;height:100%;border-radius:4px;background:#92abc5}.selected i{background:#007d6c}.selected{font-weight:650;color:#00675b}.note{font-size:15px;padding:13px;background:#edf5fc;color:#224863;border-radius:8px;margin-top:18px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;text-align:right;margin:16px 0}td,th{padding:11px 9px;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--slate);background:#f4f7fa}th:first-child,td:first-child{text-align:left}.scroll{overflow:auto}.row{margin:20px 0 8px;font-weight:600}.num{font-size:25px;font-weight:650}.line span.date{font-size:14px;color:var(--slate)}details{margin-top:15px}summary{cursor:pointer;font-weight:650}footer{font-size:14px;color:var(--slate);padding:20px 0 40px}a{color:var(--accent)}
+@media(max-width:930px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.filters label{flex:1 1 200px}}@media(max-width:600px){main,header>div{padding:0 14px}header>div{padding-block:11px;gap:6px}.top{margin-top:20px}.kpis,.grid{gap:9px}section,.kpis>div,details{padding:14px}.kpis strong{font-size:23px}.bar{grid-template-columns:112px 1fr 55px;font-size:13px;gap:6px}select,button{font-size:14px}.filters{gap:8px}td,th{padding:9px 6px}}
+</style></head>
+<body><header><div><b class="brand"><svg width="27" height="27" viewBox="0 0 32 32" fill="none" stroke="#89e4ce" stroke-width="2" aria-hidden="true"><path d="M3 9 16 2 29 9V23L16 30 3 23Z M3 9l13 7 13-7M16 16v14M10 5l13 7v6"/></svg>Stock planner</b><span>Arnav Jena &nbsp; / &nbsp; <a href="https://github.com/arnavjena/supply-chain-inventory-optimization/blob/main/data/weekly_sales.csv">View source data</a></span></div></header>
+<main>
+<div class="top"><h1>How much stock should we buy?</h1><p>Compare five restocking rules on real M5 sales across three California stores. Inventory and costs are simulated.</p></div>
+<div class="filters">
+<label>Supply conditions<select id="scenario"></select></label>
+<label>Ordering policy<select id="policy"></select></label>
+<label>Store<select id="store"></select></label></div>
+<p id="context"></p>
+<div class="kpis" id="metrics" aria-live="polite"></div>
+<div class="grid">
+<section><div class="line"><h2>Demand filled from stock</h2><span class="tag">26-week replay</span></div>
+<small>Share of requested units supplied, averaged over 100 delivery scenarios.</small>
+<div class="chart" id="bars"></div>
+<div class="note" id="message"></div></section>
+<section><div class="line"><h2>Next purchase</h2><span class="date">21 May 2016</span></div>
+<small>Example order after the replay · 6 units per case</small>
+<div class="row"><span class="num" id="cases"></span><span class="num" id="spend"></span></div>
+<div class="scroll"><table><thead><tr><th>Store</th><th>Cases</th><th>Units</th><th>Purchase</th></tr></thead><tbody id="stores"></tbody></table></div>
+<small id="schedule"></small><div class="row"><button id="download">Download order CSV</button></div>
+</section>
+</div>
+<section><h2>Is the extra stock worth it?</h2><small>Profit contribution means gross profit on units sold, less storage and delivery. All amounts are in US dollars.</small>
+<div class="scroll"><table><thead><tr><th>Policy</th><th>Units short</th><th>Stockout rate</th><th>Storage</th><th>Delivery</th><th>Profit contribution</th></tr></thead><tbody id="comparison"></tbody></table></div>
+<small>A stockout means an item ran short at a store during a week. Even one missing unit counts.</small></section>
+<details><summary>Order by product</summary><p>Each row shows the opening inventory of one simulated delivery path. The three-week forecast uses LightGBM for reference across all policies.</p>
+<div class="scroll"><table><thead><tr><th>Item</th><th>Store</th><th>On hand</th><th>On its way</th><th>3-week forecast</th><th>Cases to buy</th><th>Cost</th></tr></thead><tbody id="items"></tbody></table></div></details>
+<details><summary>Which forecast was closest?</summary><p>All stores combined. The percentages show total absolute error divided by units sold. Smaller is better.</p>
+<div class="scroll"><table><thead><tr><th>Model</th><th>1 week</th><th>2 weeks</th><th>3 weeks</th></tr></thead><tbody id="forecast"></tbody></table></div></details>
+<details><summary>How to read the comparison</summary><p>Each policy sees the same sales and supplier delays. The four-week rule uses recent sales. Extra buffer adds one week of cover. Forecast only uses LightGBM predictions. The two optimizer options use 500 possible demand and delay outcomes to rank the value of each extra case, under the same storage and dispatch limits.</p><p>Historical sales are a stand-in for demand. We cannot see lost sales in the source data. These are planning examples, not reported Walmart results. The next order is a snapshot from one path, not the average of all paths.</p></details>
+<footer>Source · <a href="https://www.kaggle.com/competitions/m5-forecasting-accuracy/data">M5 Forecasting – Accuracy</a> · <a href="https://raw.githubusercontent.com/Nixtla/m5-forecasts/main/datasets/m5.zip">Original files via Nixtla (50 MB)</a> · <a href="https://github.com/arnavjena/supply-chain-inventory-optimization">GitHub project</a></footer>
+</main>
+<script>
+const raw=__TABLES__, $=id=>document.getElementById(id);
+function data(k){return raw[k].rows.map(row=>Object.fromEntries(raw[k].fields.map((f,i)=>[f,row[i]])))}
+const results=data('policies'),plans=data('plans'),errors=data('forecasts');
+const names={'Four-week rule':'Four-week rule','Optimized':'LightGBM + optimizer','Simple + optimizer':'Average + optimizer','Forecast only':'Forecast only','Extra buffer':'Extra buffer'};
+const notes={'Base':'One in four shipments takes two weeks instead of one. Storage costs 1.2% of retail value per week.','More delays':'Half of all shipments take two weeks.','Tight storage':'Store capacity drops from 3.5 to 2.8 weeks of typical sales.','High holding cost':'Weekly storage rises to 4% of retail value.','Supply squeeze':'The weekly shipping limit drops from 112% to 80% of typical sales.'};
+const money=(x,d=0)=>x.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:d,maximumFractionDigits:d}),pct=x=>x.toFixed(1)+'%',num=x=>Math.round(x).toLocaleString('en-US');
+const sum=(a,k)=>a.reduce((s,r)=>s+r[k],0),cell=a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+for(const id of ['scenario','policy','store']){
+ for(const x of new Set(results.map(r=>r[id]))) $(id).add(new Option(names[x]||(x==='All'?'All stores':x),x));
+ $(id).onchange=render;
+}
+$('policy').value='Optimized';$('store').value='All';
+let order=[];
+function render(){
+ const s=$('scenario').value,p=$('policy').value,r=$('store').value;
+ const a=results.filter(x=>x.scenario===s&&x.store===r),x=a.find(x=>x.policy===p),b=a[0];
+ order=plans.filter(t=>t.policy===p&&t.scenario===s&&(r==='All'||r===t.store_id));
+ $('context').textContent=notes[s];
+ const kpi=(title,value,caption)=>'<div><small>'+title+'</small><strong>'+value+'</strong><small>'+caption+'</small></div>';
+ $('metrics').innerHTML=kpi('Demand filled',pct(x.fill_pct),num(x.demand)+' units requested')+kpi('Stockout rate',pct(x.stockout_pct),num(x.units_short)+' units short')+kpi('Inventory costs',money(x.storage_usd+x.delivery_usd),'Storage and delivery')+kpi('Profit contribution',money(x.net_usd),(x.net_usd>b.net_usd?'+':'')+money(x.net_usd-b.net_usd)+' vs four-week rule');
+ $('bars').innerHTML=[...a].sort((x,y)=>y.fill_pct-x.fill_pct).map(t=>'<div class="bar '+(t.policy===p?'selected':'')+'"><span>'+names[t.policy]+'</span><div class="track"><i style="width:'+t.fill_pct+'%"></i></div><b>'+pct(t.fill_pct)+'</b></div>').join('');
+ const best=a.reduce((u,v)=>u.net_usd>=v.net_usd?u:v),service=a.reduce((u,v)=>u.fill_pct>=v.fill_pct?u:v);
+ $('message').textContent=best===service?names[best.policy]+' leads on both profit contribution and demand filled.':names[best.policy]+' earns '+money(best.net_usd-service.net_usd,2)+' more than '+names[service.policy]+', but leaves '+num(best.units_short-service.units_short)+' more units unfilled.';
+ $('cases').textContent=num(sum(order,'buy_cases'))+' cases';$('spend').textContent=money(sum(order,'purchase_usd'),2);
+ $('stores').innerHTML=[...new Set(order.map(t=>t.store_id))].map(id=>{const v=order.filter(t=>t.store_id===id);return cell([id,num(sum(v,'buy_cases')),num(sum(v,'buy_units')),money(sum(v,'purchase_usd'),2)])}).join('');
+ $('schedule').textContent='Expected arrival on 28 May or 4 June. Review again on 28 May. Network limit: '+order[0].network_case_limit+' cases.';
+ $('comparison').innerHTML=a.map(t=>cell([names[t.policy],num(t.units_short),pct(t.stockout_pct),money(t.storage_usd),money(t.delivery_usd),money(t.net_usd,2)])).join('');
+ $('items').innerHTML=order.map(t=>cell([t.item_id,t.store_id,t.on_hand,t.already_ordered,t.forecast_3w,t.buy_cases,money(t.purchase_usd,2)])).join('');
+ $('forecast').innerHTML=[...new Set(errors.map(t=>t.model))].map(m=>cell([m,...errors.filter(t=>t.model===m).map(t=>pct(t.wape*100))])).join('');
+}
+$('download').onclick=()=>{const k=Object.keys(order[0]),csv=[k.join(','),...order.map(r=>k.map(f=>r[f]).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='order-'+$('store').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)};
+render()
+</script></body></html>
